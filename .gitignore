@@ -1,12 +1,83 @@
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+*.secret
+*.secrets
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+
+# Wallets and private keys
+id.json
+keypair.json
+wallet.json
+*-keypair.json
+*-wallet.json
+wallets/
+keypairs/
+deployer.json
+client.json
+mint-authority.json
+
+# Dependencies
 node_modules/
-.next/
-dist/
-target/
 .venv/
 venv/
 __pycache__/
 *.pyc
+
+# Build artifacts
+.next/
+dist/
+target/
+build/
+coverage/
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# IDE and OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# Solana / Anchor
+.anchor/
+test-ledger/
+keys/
+*.keypair.json
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# JS tooling
+out/
+*.tsbuildinfo
+.vercel/
+.turbo/
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# DB dumps and misc
+*.dump
+*.sql.gz
+logs/
+desktop.ini
+.claude/settings.local.json
