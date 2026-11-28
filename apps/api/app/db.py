@@ -127,6 +127,21 @@ class Advisory(Base):
     created_at: Mapped[int] = mapped_column(Integer, default=now_ts)
 
 
+class RecoveryRecord(Base):
+    """Audit trail for data restored after a database loss (scripts/restore_agreement.py).
+
+    Additive table: it never changes how other rows are validated. It exists so restored data is
+    never mistaken for original history, e.g. approvals re-signed at recovery time.
+    """
+
+    __tablename__ = "recovery_records"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    agreement_id: Mapped[str] = mapped_column(ForeignKey("agreements.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(48))  # agreement_restored | approval_reconfirmation | ...
+    detail: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[int] = mapped_column(Integer, default=now_ts)
+
+
 class ChainEvent(Base):
     """A verified devnet transaction (signature set) or a simulated action (signature NULL)."""
 

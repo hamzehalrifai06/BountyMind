@@ -584,6 +584,13 @@ function Detail({
       <StageTracker agreement={agreement} />
 
       {devnetProblem && <Notice tone="warn">{devnetProblem}</Notice>}
+      {(agreement.recovery?.length ?? 0) > 0 && (
+        <Notice tone="info">
+          Restored after a local data loss on {formatTime(agreement.recovery![0].created_at)}. The agreement was verified
+          against its on-chain escrow; both approvals were re-signed by the original wallets during recovery
+          (re-confirmations, not the original approval records).
+        </Notice>
+      )}
       <ErrorBox error={panelError ?? error} />
       {pending && (
         <Notice tone="info">
