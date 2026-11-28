@@ -58,7 +58,18 @@ export function useEscrowAction(agreement: Agreement, token: string, onUpdated: 
         }
         return true;
       } catch (e) {
-        const message = errorMessage(e instanceof BackendVerificationError ? e.cause : e);
+        let message = errorMessage(e instanceof BackendVerificationError ? e.cause : e);
+        if (e instanceof BackendVerificationError) {
+          // Confirmed on-chain but not recorded: re-read the escrow so the recorded state (which
+          // drives every action button) does not stay behind the chain. The backend re-validates
+          // the account itself; this never marks the transaction as verified.
+          try {
+            onUpdated(await api.sync(token, agreement.id));
+            message += " The escrow state was re-read from the chain.";
+          } catch {
+            message += " Use “Re-read chain” once the backend is available to update the escrow state.";
+          }
+        }
         setError(`${label} failed: ${message}`);
         setOutcome(failedOutcome(label, e, message, Date.now()));
         return false;

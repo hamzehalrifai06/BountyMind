@@ -232,3 +232,49 @@ test("recovery / mismatch error codes from the backend have plain-language expla
   assert.equal(I.describeIntegrityError("something_else"), null);
   assert.equal(I.describeIntegrityError(undefined), null);
 });
+
+// ---- recorded state behind the chain (milestone approval regression) ----------------------------
+// Incident: submit_milestone confirmed on-chain but POST /tx failed, so the recorded milestone stayed
+// "Pending" and the client was never offered "Approve". The UI must detect this and offer a re-sync.
+
+const Z = "00".repeat(32);
+const SUB = "31".repeat(32);
+const chainMs = (status: string, submittedAt = 0, submissionHash = Z, rejectionCount = 0) => ({
+  amount: "15000000", deadline: 1_796_125_620, status, criteriaCount: 1, submittedAt, submissionHash,
+  rejectionCount, rejectedCriterion: 0, rejectionReasonHash: Z,
+});
+const mirrorMs = (index: number, status: string, submitted_at = 0, submission_hash = Z, rejection_count = 0) => ({
+  index, amount: "15000000", deadline: 1_796_125_620, status, criteria_count: 1, submitted_at, submission_hash,
+  rejection_count, rejected_criterion: 0, rejection_reason_hash: Z,
+});
+const found = (status: string, milestones: ReturnType<typeof chainMs>[]) =>
+  ({ kind: "found", escrow: { status, milestones } }) as never;
+const mirror = (status: string, milestones: ReturnType<typeof mirrorMs>[]) => ({ status, milestones }) as never;
+
+test("unrecorded on-chain submission → recorded state is behind the chain (offer Re-read chain)", () => {
+  const rec = mirror("Active", [mirrorMs(0, "Pending"), mirrorMs(1, "Pending")]);
+  const read = found("Active", [chainMs("Submitted", 1_795_886_546, SUB), chainMs("Pending")]);
+  assert.equal(I.mirrorBehindChain(rec, read), true);
+});
+
+test("recorded state equal to the chain → no stale-state prompt", () => {
+  const rec = mirror("Active", [mirrorMs(0, "Submitted", 1_795_886_546, SUB), mirrorMs(1, "Pending")]);
+  const read = found("Active", [chainMs("Submitted", 1_795_886_546, SUB), chainMs("Pending")]);
+  assert.equal(I.mirrorBehindChain(rec, read), false);
+});
+
+test("unrecorded approval / rejection / escrow status changes are detected", () => {
+  const rec = mirror("Active", [mirrorMs(0, "Submitted", 5, SUB)]);
+  assert.equal(I.mirrorBehindChain(rec, found("Active", [chainMs("Paid", 5, SUB)])), true);
+  assert.equal(I.mirrorBehindChain(rec, found("Active", [chainMs("Pending", 5, SUB, 1)])), true);
+  assert.equal(I.mirrorBehindChain(rec, found("Completed", [chainMs("Submitted", 5, SUB)])), true);
+});
+
+test("no chain read, a missing/invalid/unavailable read, or no escrow on record → never claims staleness", () => {
+  const rec = mirror("Active", [mirrorMs(0, "Pending")]);
+  assert.equal(I.mirrorBehindChain(rec, null), false);
+  for (const read of [{ kind: "missing" }, { kind: "invalid", reason: "x" }, { kind: "unavailable", reason: "rpc" }]) {
+    assert.equal(I.mirrorBehindChain(rec, read as never), false);
+  }
+  assert.equal(I.mirrorBehindChain(null, found("Active", [chainMs("Submitted")])), false);
+});

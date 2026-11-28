@@ -116,6 +116,21 @@ test("every on-chain action kind is a ChainAction and is run through useEscrowAc
   assert.match(read("components/agreement/AgreementView.tsx"), /<TxProofCard outcome=\{outcome\} onDismiss=\{dismissOutcome\} \/>/);
 });
 
+test("confirmed but unverified → state is re-read from the chain, and the outcome stays failed", () => {
+  // Regression: an unrecorded submit_milestone left the recorded milestone "Pending", so the client
+  // never saw "Approve". The hook now re-syncs right away; it never reports the tx as verified.
+  const hook = read("components/agreement/useEscrowAction.ts");
+  assert.match(
+    hook,
+    /if \(e instanceof BackendVerificationError\) \{[\s\S]*?onUpdated\(await api\.sync\(token, agreement\.id\)\)[\s\S]*?\}\s*setError\([\s\S]*?setOutcome\(failedOutcome\(label, e, message/,
+  );
+  assert.doesNotMatch(hook.slice(hook.indexOf("catch (e)")), /confirmedOutcome/);
+  // A stale recorded state is surfaced with a re-sync action instead of silently hiding actions.
+  const view = read("components/agreement/AgreementView.tsx");
+  assert.match(view, /mirrorBehindChain\(escrow, probe\.latest\?\.read \?\? null\)/);
+  assert.match(view, /\{chainAhead && \([\s\S]*?onClick=\{sync\}/);
+});
+
 test("the signature is returned only after confirmation, then verified by the backend", () => {
   const chain = read("lib/chain.ts");
   assert.match(chain, /confirmTransaction\([\s\S]*?"confirmed"\);\s*if \(result\.value\.err\)[\s\S]*?throw[\s\S]*?return signature;/);

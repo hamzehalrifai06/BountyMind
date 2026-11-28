@@ -40,7 +40,7 @@ import { fetchOnChainEscrow } from "@/lib/chain";
 import { useAuth } from "@/lib/auth";
 import { STAGES, nextStep, stageIndex } from "@/lib/progress";
 import type { OnChainEscrow } from "@/lib/program";
-import { checkSigningWallet, describeIntegrityError, escrowGate } from "@/lib/integrity";
+import { checkSigningWallet, describeIntegrityError, escrowGate, mirrorBehindChain } from "@/lib/integrity";
 
 /** API errors with a known integrity/recovery code get a plain-language explanation. */
 function explain(e: unknown): string {
@@ -226,6 +226,9 @@ function Detail({
     partyOk: party.ok,
   });
 
+  // A confirmed transaction the backend never recorded leaves the stored state behind the chain;
+  // action buttons follow the stored state, so offer a re-sync instead of hiding actions silently.
+  const chainAhead = !simulated && fundedOnRecord && mirrorBehindChain(escrow, probe.latest?.read ?? null);
   const escrowActive = escrow?.status === "Active";
   const myApproval = role ? current.approvals[role] : false;
   const other = role === "client" ? "freelancer" : "client";
@@ -602,6 +605,19 @@ function Detail({
       )}
       {unrecordedOnchain && probe.latest && (
         <RecoveryNotice read={probe.latest.read} busy={busy === "recover"} onRecover={() => void recoverFunding()} />
+      )}
+      {chainAhead && (
+        <Notice tone="warn">
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              The on-chain escrow has progressed beyond what BountyMind recorded (a confirmed transaction was not
+              verified by the backend). Re-read the chain to update milestone actions.
+            </span>
+            <Button variant="secondary" onClick={sync} disabled={busy !== null}>
+              {busy === "sync" ? "Syncing…" : "Re-read chain"}
+            </Button>
+          </span>
+        </Notice>
       )}
       {!simulated && role && !party.ok && (fundedOnRecord || agreement.status === "ready_to_fund") && (
         <Notice tone="warn">{"message" in party ? party.message : null} Devnet escrow actions are disabled.</Notice>

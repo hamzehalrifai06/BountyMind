@@ -11,6 +11,7 @@
  *   unavailable  the chain could not be read; NOTHING is claimed either way
  */
 import type { AgreementDocument } from "./agreement";
+import type { EscrowMirror } from "./api";
 import type { OnChainEscrow } from "./program";
 
 export type IntegrityStatus = "verified" | "mismatch" | "unavailable";
@@ -212,6 +213,28 @@ export function escrowGate({ simulated, fundedOnRecord, integrityStatus, read, p
     unrecordedOnchain,
     chainActionsAllowed: escrowActionsAllowed(integrityGate) && partyOk && !unrecordedOnchain,
   };
+}
+
+/**
+ * True when a fresh chain read shows escrow progress the backend has not recorded yet, e.g. a
+ * transaction that confirmed on-chain while the backend could not verify it. Action buttons are
+ * driven by the recorded state, so the UI must offer a re-sync (POST /sync) instead of silently
+ * hiding actions such as "Approve". Only definite differences count; an unavailable read is false.
+ */
+export function mirrorBehindChain(mirror: EscrowMirror | null, read: EscrowRead | null): boolean {
+  if (!mirror || read?.kind !== "found") return false;
+  const chain = read.escrow;
+  if (chain.status !== mirror.status) return true;
+  return chain.milestones.some((m, i) => {
+    const rec = mirror.milestones[i];
+    return (
+      !rec ||
+      rec.status !== m.status ||
+      rec.submitted_at !== m.submittedAt ||
+      rec.submission_hash !== m.submissionHash ||
+      rec.rejection_count !== m.rejectionCount
+    );
+  });
 }
 
 /** Human explanations for backend integrity/recovery error codes (R1/R2-b). */
