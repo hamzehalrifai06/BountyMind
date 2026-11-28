@@ -41,6 +41,11 @@ coverage/
 
 # Local databases and logs
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.db.partial
+*.db.failed
 *.sqlite
 *.sqlite3
 *.log
