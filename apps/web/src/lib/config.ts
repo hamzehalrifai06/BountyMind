@@ -3,6 +3,7 @@
  * See apps/web/.env.example.
  */
 import { PublicKey } from "@solana/web3.js";
+import { clusterFromRpcUrl, explorerAddressUrlFor, explorerTxUrlFor } from "./txProof";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/+$/, "");
 export const SOLANA_RPC_URL = process.env.NEXT_PUBLIC_SOLANA_RPC_URL || "https://api.devnet.solana.com";
@@ -26,7 +27,8 @@ export function devnetConfigProblem(): string | null {
   return null;
 }
 
-export const explorerTxUrl = (signature: string) =>
-  `https://explorer.solana.com/tx/${encodeURIComponent(signature)}?cluster=devnet`;
-export const explorerAddressUrl = (address: string) =>
-  `https://explorer.solana.com/address/${encodeURIComponent(address)}?cluster=devnet`;
+/** Explorer cluster derived from the configured RPC URL (Devnet for BountyMind's deployment). */
+export const CLUSTER = clusterFromRpcUrl(SOLANA_RPC_URL);
+
+export const explorerTxUrl = (signature: string) => explorerTxUrlFor(signature, CLUSTER);
+export const explorerAddressUrl = (address: string) => explorerAddressUrlFor(address, CLUSTER);

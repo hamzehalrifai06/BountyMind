@@ -24,6 +24,7 @@ import {
 } from "./program";
 import { PROGRAM_ID, TOKEN_MINT, devnetConfigProblem } from "./config";
 import { describeProgramErrorCode, programErrorCodeFromError, programErrorCodeFromTxError } from "./programErrors";
+import { BackendVerificationError } from "./txProof";
 
 export function escrowRefs(doc: AgreementDocument): EscrowRefs {
   const problem = devnetConfigProblem();
@@ -132,8 +133,14 @@ export async function runDevnetAction(
   if (!wallet.publicKey) throw new Error("Connect your wallet first.");
   const ixs = buildInstructions(action, wallet.publicKey);
   const signature = await sendAndConfirm(connection, wallet, ixs);
-  const agreement = await api.postTx(token, agreementId, signature);
-  return { signature, agreement };
+  try {
+    const agreement = await api.postTx(token, agreementId, signature);
+    return { signature, agreement };
+  } catch (e) {
+    // Confirmed on-chain, but the backend did not verify/record it: keep the real signature so the
+    // UI can link to it — clearly labelled as NOT verified, never as a success.
+    throw new BackendVerificationError(signature, e);
+  }
 }
 
 /** Fresh read of the escrow account straight from the chain (independent of the backend). */

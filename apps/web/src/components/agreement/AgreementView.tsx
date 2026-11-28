@@ -30,11 +30,12 @@ import IssuesPanel from "./IssuesPanel";
 import MilestoneCard from "./MilestoneCard";
 import { acceptChecks, type Check } from "./acceptChecks";
 import { useEscrowAction } from "./useEscrowAction";
+import { TxProofCard, TxSignature } from "./TxProofCard";
 import { IntegrityPanel, RecoveryNotice, integrityFrom, useEscrowProbe } from "./IntegrityPanel";
 import { ApiError, api, approvalMessage, errorMessage, type Agreement, type AgreementVersion, type Issue } from "@/lib/api";
 import { DEMO_MODE_LABEL, TOKEN_LABEL, formatAmount, type AgreementDocument } from "@/lib/agreement";
 import { hashDocument } from "@/lib/canonical";
-import { TOKEN_MINT, devnetConfigProblem, explorerAddressUrl, explorerTxUrl } from "@/lib/config";
+import { TOKEN_MINT, devnetConfigProblem, explorerAddressUrl } from "@/lib/config";
 import { fetchOnChainEscrow } from "@/lib/chain";
 import { useAuth } from "@/lib/auth";
 import { STAGES, nextStep, stageIndex } from "@/lib/progress";
@@ -193,7 +194,7 @@ function Detail({
   // reproduce the stored hash/canonical bytes (a definite mismatch).
   const localHashState: string | null | undefined = !localActive ? undefined : localHash;
 
-  const { run, pending, error, results } = useEscrowAction(agreement, token, setAgreement);
+  const { run, pending, error, outcome, dismissOutcome } = useEscrowAction(agreement, token, setAgreement);
   const [busy, setBusy] = useState<string | null>(null);
   const [panelError, setPanelError] = useState<string | null>(null);
   const [editing, setEditing] = useState<AgreementDocument | null>(null);
@@ -433,6 +434,12 @@ function Detail({
             Freelancer {current.approvals.freelancer ? "approved ✓" : "not yet approved"}
           </Badge>
         </div>
+        {!simulated && (
+          <p className="text-xs text-slate-500">
+            Approvals are <strong>wallet message signatures</strong> (off-chain, free) — not Solana transactions, so they
+            have no Explorer link. On-chain transactions start with funding.
+          </p>
+        )}
         {myApproval ? (
           <p>You approved version {current.version}. Waiting for the {other} to approve the same version.</p>
         ) : (
@@ -582,11 +589,8 @@ function Detail({
           </span>
         </Notice>
       )}
-      {!pending && results[0] && now * 1000 - results[0].at < 8000 && (
-        <Notice tone="ok">
-          ✓ {results[0].label} {results[0].simulated ? "— done (simulated, no transaction)." : "— confirmed and verified."}
-        </Notice>
-      )}
+      {/* Fixed proof card: real signature + Explorer link only after confirmation and backend verification. */}
+      <TxProofCard outcome={outcome} onDismiss={dismissOutcome} />
 
       {!simulated && fundedOnRecord && !devnetProblem && (
         <IntegrityPanel
@@ -771,10 +775,12 @@ function Detail({
                   <span className="font-mono text-xs">{t.instruction}</span>
                   {t.milestone_index !== null && <span className="text-xs text-slate-500">milestone {t.milestone_index + 1}</span>}
                   <span className="text-xs text-slate-500">{formatTime(t.at)}</span>
-                  {t.simulated || !t.signature ? (
+                  {t.simulated ? (
                     <span className="text-xs text-amber-800">simulated, no transaction</span>
+                  ) : t.signature ? (
+                    <TxSignature signature={t.signature} />
                   ) : (
-                    <SafeLink href={explorerTxUrl(t.signature)}>{shortKey(t.signature, 8)}</SafeLink>
+                    <span className="text-xs text-slate-500">read from the chain — no signature recorded</span>
                   )}
                 </li>
               ))}
