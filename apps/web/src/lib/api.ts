@@ -116,6 +116,8 @@ export interface Agreement {
   rejections: Rejection[];
   advisories: { submission_id: string; report: AdvisoryReport }[];
   chain: { program_id: string; mint: string; escrow_pda: string | null; vault: string | null };
+  /** Audit trail of data restored after a database loss; empty for normal agreements. */
+  recovery?: { kind: string; detail: Record<string, unknown>; created_at: number }[];
 }
 
 export interface DraftRequest {

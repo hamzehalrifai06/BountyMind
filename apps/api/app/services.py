@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.canonical import hash_document
 from app.config import SIMULATED_MINT, is_usable_pubkey, settings
-from app.db import Advisory, Agreement, AgreementVersion, Approval, ChainEvent, Rejection, Submission
+from app.db import Advisory, Agreement, AgreementVersion, Approval, ChainEvent, RecoveryRecord, Rejection, Submission
 from app.errors import not_found
 from app.solana.verify import AgreementContext, expected_addresses
 
@@ -220,6 +220,11 @@ def serialize(db: Session, a: Agreement) -> dict[str, Any]:
         ],
         "advisories": [{"submission_id": ad.submission_id, "report": ad.report} for ad in advs],
         "chain": chain,
+        # Data restored after a database loss is labelled as such (empty for normal agreements).
+        "recovery": [
+            {"kind": r.kind, "detail": r.detail, "created_at": r.created_at}
+            for r in db.query(RecoveryRecord).filter(RecoveryRecord.agreement_id == a.id).order_by(RecoveryRecord.id)
+        ],
     }
 
 

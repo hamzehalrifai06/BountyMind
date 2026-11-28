@@ -38,7 +38,7 @@ from app.services import (
     verifier_context,
     version_row,
 )
-from app.solana.layout import EscrowState
+from app.solana.layout import ZERO_HASH, EscrowState
 from app.solana.pda import escrow_pda
 from app.solana.rpc import ChainUnavailable, get_chain_reader
 from app.solana.verify import (
@@ -385,6 +385,25 @@ def _mirror(agreement: Agreement, state: EscrowState, balance: int | None, now: 
     agreement.vault_balance = None if balance is None else str(balance)
 
 
+def _mark_onchain_from_state(db: Session, agreement: Agreement, state: EscrowState) -> None:
+    """Flag stored submissions/rejections whose exact hash the escrow itself records on-chain.
+
+    Recovers the flag /tx would have set when a confirmed transaction was never recorded (e.g. the
+    backend was unavailable). Only the chain's own hashes are trusted; nothing is ever un-flagged.
+    """
+    for index, m in enumerate(state.milestones):
+        if m.submission_hash != ZERO_HASH:
+            for s in db.query(Submission).filter(Submission.agreement_id == agreement.id,
+                                                 Submission.milestone_index == index,
+                                                 Submission.content_hash == m.submission_hash):
+                s.onchain = True
+        if m.rejection_reason_hash != ZERO_HASH:
+            for r in db.query(Rejection).filter(Rejection.agreement_id == agreement.id,
+                                                Rejection.milestone_index == index,
+                                                Rejection.reason_hash == m.rejection_reason_hash):
+                r.onchain = True
+
+
 @router.post("/agreements/{agreement_id}/tx")
 def submit_tx(
     agreement_id: str,
@@ -473,6 +492,7 @@ def sync_escrow(
             configured_program_id() or "", agreement.client_wallet, uuid.UUID(agreement.id).bytes
         )
         _mirror(agreement, state, balance, now)
+        _mark_onchain_from_state(db, agreement, state)
         db.add(ChainEvent(agreement_id=agreement.id, signature=None, instruction="recovered_funding",
                           milestone_index=None, simulated=False, actor=state.client, at=now))
         db.commit()
@@ -485,6 +505,7 @@ def sync_escrow(
     except ChainUnavailable as exc:
         raise upstream("chain_unavailable", str(exc))
     _mirror(agreement, state, balance, now)
+    _mark_onchain_from_state(db, agreement, state)
     db.commit()
     return serialize(db, agreement)
 
