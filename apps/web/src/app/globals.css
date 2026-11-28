@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/*
+ * BountyMind brand palette.
+ * The Tailwind scales used across the app are remapped to the brand so every component stays
+ * consistent: slate = deep navy (primary, text), emerald = mint (paid / success), amber = gold
+ * (demo + caution accents), sky = steel blue (information), violet = muted indigo (AI, advisory).
+ * Rose (errors / destructive) keeps Tailwind's default.
+ */
+@theme {
+  --color-slate-50: #f4f6fa;
+  --color-slate-100: #e8ecf3;
+  --color-slate-200: #d6dce7;
+  --color-slate-300: #b6c0d1;
+  --color-slate-400: #8693ab;
+  --color-slate-500: #5f6f8d;
+  --color-slate-600: #475775;
+  --color-slate-700: #33425f;
+  --color-slate-800: #1f2c47;
+  --color-slate-900: #13203a;
+  --color-slate-950: #0b1426;
+
+  --color-emerald-50: #ecfaf4;
+  --color-emerald-100: #d3f4e6;
+  --color-emerald-200: #aae8d0;
+  --color-emerald-300: #76d6b4;
+  --color-emerald-400: #42bf97;
+  --color-emerald-500: #22a47f;
+  --color-emerald-600: #168666;
+  --color-emerald-700: #136b53;
+  --color-emerald-800: #125645;
+  --color-emerald-900: #10473a;
+
+  --color-amber-50: #fcf8ee;
+  --color-amber-100: #f8eed2;
+  --color-amber-200: #f0dc9e;
+  --color-amber-300: #e6c66a;
+  --color-amber-400: #d9ae45;
+  --color-amber-500: #c2922a;
+  --color-amber-600: #a2761f;
+  --color-amber-700: #805b1b;
+  --color-amber-800: #67491b;
+  --color-amber-900: #553d1a;
+  --color-amber-950: #2f210c;
+
+  --color-sky-50: #eff5fb;
+  --color-sky-100: #dde9f6;
+  --color-sky-200: #bdd3ec;
+  --color-sky-300: #90b5dd;
+  --color-sky-400: #5f91c9;
+  --color-sky-500: #3d73b3;
+  --color-sky-600: #2d5b97;
+  --color-sky-700: #254a7b;
+  --color-sky-800: #213f66;
+  --color-sky-900: #1f3656;
+
+  --color-violet-50: #f4f3fb;
+  --color-violet-100: #e8e6f6;
+  --color-violet-200: #d2ceed;
+  --color-violet-300: #b2abdf;
+  --color-violet-400: #8f86cd;
+  --color-violet-500: #7469bb;
+  --color-violet-600: #6054a6;
+  --color-violet-700: #4f458a;
+  --color-violet-800: #433b71;
+  --color-violet-900: #39345d;
+
+  --color-ivory: #faf8f3;
+  --color-gold: #c2922a;
+  --color-mint: #42bf97;
+  --color-navy: #13203a;
+}
+
+:root {
+  --background: #faf8f3;
+  --foreground: #13203a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: #aae8d0;
+  color: #13203a;
+}
+
+/* Consistent keyboard focus across the app. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #42bf97;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Keep the wallet adapter button consistent with the brand. */
+.wallet-adapter-button-trigger {
+  background-color: #13203a !important;
+  height: 38px !important;
+  font-size: 14px !important;
+  border-radius: 10px !important;
+}

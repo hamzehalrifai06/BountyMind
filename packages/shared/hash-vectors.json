@@ -1,0 +1,217 @@
+{
+  "valid": [
+    {
+      "name": "nested key ordering",
+      "input": {
+        "b": 1,
+        "a": {
+          "d": [
+            3,
+            {
+              "z": true,
+              "y": null
+            }
+          ],
+          "c": "x"
+        }
+      },
+      "canonical": "{\"a\":{\"c\":\"x\",\"d\":[3,{\"y\":null,\"z\":true}]},\"b\":1}",
+      "sha256": "109c10372fece82dad3551747dc327d8b9213eb579e06542a2a4af2c76770b64"
+    },
+    {
+      "name": "non-ASCII strings are raw UTF-8",
+      "input": {
+        "text": "Türkçe ğüşıİ €",
+        "emoji": "🚀"
+      },
+      "canonical": "{\"emoji\":\"🚀\",\"text\":\"Türkçe ğüşıİ €\"}",
+      "sha256": "c893507d81c15af783f16154c520ac613d09bd15b64e767d2fa4097638d84931"
+    },
+    {
+      "name": "string escapes match JSON.stringify",
+      "input": {
+        "s": "a\nb\t\"q\" \\ \u0001   "
+      },
+      "canonical": "{\"s\":\"a\\nb\\t\\\"q\\\" \\\\ \\u0001   \"}",
+      "sha256": "a72fcfd7b278c55fc67b796a1e7bf7e2164705018b377fa6030fffac98a1329d"
+    },
+    {
+      "name": "keys sorted by UTF-16 code units, not code points",
+      "input": {
+        "｡": 3,
+        "😀": 2,
+        "é": 1
+      },
+      "canonical": "{\"é\":1,\"😀\":2,\"｡\":3}",
+      "sha256": "a00092c0d524e0c8e43660ea848dff208c3b380be889b4cd5b6efd6c5bedbf95"
+    },
+    {
+      "name": "Arabic and mixed-direction text",
+      "input": {
+        "mixed": "Milestone ١ – تسليم",
+        "ar": "اتفاقية العمل"
+      },
+      "canonical": "{\"ar\":\"اتفاقية العمل\",\"mixed\":\"Milestone ١ – تسليم\"}",
+      "sha256": "cb59764c5fc35a6d5a077b048d03b78a0a17602cf4da8da32ad3ed30357eafd4"
+    },
+    {
+      "name": "empty optional fields are kept, not dropped",
+      "input": {
+        "notes": "",
+        "exclusions": [],
+        "meta": {}
+      },
+      "canonical": "{\"exclusions\":[],\"meta\":{},\"notes\":\"\"}",
+      "sha256": "a1b241afc7a15d7b91224cc386d259a9ccdfef1d5169e6efc444a09b0217d684"
+    },
+    {
+      "name": "integer-string token amounts stay strings",
+      "input": {
+        "total_amount": "18446744073709551615",
+        "decimals": 6,
+        "amount": "1"
+      },
+      "canonical": "{\"amount\":\"1\",\"decimals\":6,\"total_amount\":\"18446744073709551615\"}",
+      "sha256": "bcab3e31556a15ed42ce012cb79339d2d37a8693c570bd1e104c10bd5bbb9bbf"
+    },
+    {
+      "name": "deeply nested objects and arrays",
+      "input": {
+        "z": [
+          {
+            "b": [
+              {
+                "d": 1,
+                "c": [
+                  [],
+                  {}
+                ]
+              }
+            ],
+            "a": null
+          }
+        ],
+        "a": {
+          "y": {
+            "x": {
+              "w": false
+            }
+          }
+        }
+      },
+      "canonical": "{\"a\":{\"y\":{\"x\":{\"w\":false}}},\"z\":[{\"a\":null,\"b\":[{\"c\":[[],{}],\"d\":1}]}]}",
+      "sha256": "f0931a6af45854c98e4b495a3634031f927a85608dd0d3b918cf92d62736531f"
+    },
+    {
+      "name": "sample agreement document",
+      "input": {
+        "schema_version": "1",
+        "agreement_id": "0f8b6f0e-5a7c-4c1e-9d0b-2b6a1f3e4c5d",
+        "version": 1,
+        "network": "devnet",
+        "title": "Landing page for a coffee roastery",
+        "summary": "Design and build a responsive landing page with a contact form.",
+        "client_wallet": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+        "freelancer_wallet": "4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T",
+        "mint": "So11111111111111111111111111111111111111112",
+        "decimals": 6,
+        "total_amount": "750000000",
+        "timing_mode": "demo",
+        "review_window_secs": 120,
+        "grace_period_secs": 120,
+        "revision_extension_secs": 120,
+        "scope": [
+          "Single-page responsive site",
+          "Contact form that sends email"
+        ],
+        "exclusions": [
+          "Hosting costs",
+          "Logo design"
+        ],
+        "milestones": [
+          {
+            "index": 0,
+            "title": "Design mockup",
+            "description": "Figma mockup for desktop and mobile.",
+            "amount": "250000000",
+            "deadline": 1765000000,
+            "deliverables": [
+              "Public Figma link"
+            ],
+            "acceptance_criteria": [
+              {
+                "id": "m0-c0",
+                "text": "Mockup covers desktop (1440px) and mobile (375px) layouts."
+              }
+            ]
+          },
+          {
+            "index": 1,
+            "title": "Implementation",
+            "description": "Next.js implementation of the approved mockup.",
+            "amount": "500000000",
+            "deadline": 1765600000,
+            "deliverables": [
+              "Public GitHub repository",
+              "Live demo URL"
+            ],
+            "acceptance_criteria": [
+              {
+                "id": "m1-c0",
+                "text": "Lighthouse accessibility score is at least 90."
+              },
+              {
+                "id": "m1-c1",
+                "text": "Contact form submission returns a success message."
+              }
+            ]
+          }
+        ]
+      },
+      "canonical": "{\"agreement_id\":\"0f8b6f0e-5a7c-4c1e-9d0b-2b6a1f3e4c5d\",\"client_wallet\":\"9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin\",\"decimals\":6,\"exclusions\":[\"Hosting costs\",\"Logo design\"],\"freelancer_wallet\":\"4Nd1mBQtrMJVYVfKf2PJy9NZUZdTAsp7D4xWLs4gDB4T\",\"grace_period_secs\":120,\"milestones\":[{\"acceptance_criteria\":[{\"id\":\"m0-c0\",\"text\":\"Mockup covers desktop (1440px) and mobile (375px) layouts.\"}],\"amount\":\"250000000\",\"deadline\":1765000000,\"deliverables\":[\"Public Figma link\"],\"description\":\"Figma mockup for desktop and mobile.\",\"index\":0,\"title\":\"Design mockup\"},{\"acceptance_criteria\":[{\"id\":\"m1-c0\",\"text\":\"Lighthouse accessibility score is at least 90.\"},{\"id\":\"m1-c1\",\"text\":\"Contact form submission returns a success message.\"}],\"amount\":\"500000000\",\"deadline\":1765600000,\"deliverables\":[\"Public GitHub repository\",\"Live demo URL\"],\"description\":\"Next.js implementation of the approved mockup.\",\"index\":1,\"title\":\"Implementation\"}],\"mint\":\"So11111111111111111111111111111111111111112\",\"network\":\"devnet\",\"review_window_secs\":120,\"revision_extension_secs\":120,\"schema_version\":\"1\",\"scope\":[\"Single-page responsive site\",\"Contact form that sends email\"],\"summary\":\"Design and build a responsive landing page with a contact form.\",\"timing_mode\":\"demo\",\"title\":\"Landing page for a coffee roastery\",\"total_amount\":\"750000000\",\"version\":1}",
+      "sha256": "6aa4a3313a0d353f15d929c1b3bc66e6f521bdc9b21e3460b45199794dfc1c72"
+    }
+  ],
+  "equivalent": {
+    "inputs_json": [
+      "{\"b\":1,\"a\":{\"d\":[3,{\"z\":true,\"y\":null}],\"c\":\"x\"}}",
+      "{ \"a\" : { \"c\" : \"x\" , \"d\" : [ 3 , { \"y\" : null , \"z\" : true } ] } , \"b\" : 1 }",
+      "{\"a\":{\"d\":[3,{\"y\":null,\"z\":true}],\"c\":\"x\"},\"b\":1}"
+    ],
+    "canonical": "{\"a\":{\"c\":\"x\",\"d\":[3,{\"y\":null,\"z\":true}]},\"b\":1}"
+  },
+  "invalid": [
+    {
+      "name": "float rejected",
+      "input_json": "{\"amount\":1.5}"
+    },
+    {
+      "name": "exponent float rejected",
+      "input_json": "{\"amount\":2.5e3}"
+    },
+    {
+      "name": "overflowing number rejected",
+      "input_json": "{\"amount\":1e400}"
+    },
+    {
+      "name": "unsafe integer rejected",
+      "input_json": "{\"amount\":9007199254740992}"
+    },
+    {
+      "name": "unsafe negative integer rejected",
+      "input_json": "{\"amount\":-9007199254740992}"
+    },
+    {
+      "name": "lone high surrogate rejected",
+      "input_json": "{\"s\":\"\\ud800\"}"
+    },
+    {
+      "name": "lone low surrogate rejected",
+      "input_json": "{\"s\":\"a\\udc00b\"}"
+    },
+    {
+      "name": "lone surrogate in key rejected",
+      "input_json": "{\"\\udbff\":1}"
+    }
+  ]
+}

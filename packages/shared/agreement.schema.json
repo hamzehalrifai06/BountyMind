@@ -1,0 +1,222 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^m[0-4]-c[0-9]{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "Milestone": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "exclusiveMaximum": 5,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "amount": {
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "title": "Amount",
+          "type": "string"
+        },
+        "deadline": {
+          "exclusiveMaximum": 9007199254740992,
+          "exclusiveMinimum": 0,
+          "title": "Deadline",
+          "type": "integer"
+        },
+        "deliverables": {
+          "items": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Deliverables",
+          "type": "array"
+        },
+        "acceptance_criteria": {
+          "items": {
+            "$ref": "#/$defs/AcceptanceCriterion"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Acceptance Criteria",
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "title",
+        "description",
+        "amount",
+        "deadline",
+        "deliverables",
+        "acceptance_criteria"
+      ],
+      "title": "Milestone",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "agreement_id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Agreement Id",
+      "type": "string"
+    },
+    "version": {
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "network": {
+      "const": "devnet",
+      "title": "Network",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "client_wallet": {
+      "title": "Client Wallet",
+      "type": "string"
+    },
+    "freelancer_wallet": {
+      "title": "Freelancer Wallet",
+      "type": "string"
+    },
+    "mint": {
+      "title": "Mint",
+      "type": "string"
+    },
+    "decimals": {
+      "const": 6,
+      "title": "Decimals",
+      "type": "integer"
+    },
+    "total_amount": {
+      "pattern": "^[1-9][0-9]{0,19}$",
+      "title": "Total Amount",
+      "type": "string"
+    },
+    "timing_mode": {
+      "enum": [
+        "standard",
+        "demo"
+      ],
+      "title": "Timing Mode",
+      "type": "string"
+    },
+    "review_window_secs": {
+      "title": "Review Window Secs",
+      "type": "integer"
+    },
+    "grace_period_secs": {
+      "title": "Grace Period Secs",
+      "type": "integer"
+    },
+    "revision_extension_secs": {
+      "title": "Revision Extension Secs",
+      "type": "integer"
+    },
+    "scope": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Scope",
+      "type": "array"
+    },
+    "exclusions": {
+      "items": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 20,
+      "minItems": 0,
+      "title": "Exclusions",
+      "type": "array"
+    },
+    "milestones": {
+      "items": {
+        "$ref": "#/$defs/Milestone"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Milestones",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "agreement_id",
+    "version",
+    "network",
+    "title",
+    "summary",
+    "client_wallet",
+    "freelancer_wallet",
+    "mint",
+    "decimals",
+    "total_amount",
+    "timing_mode",
+    "review_window_secs",
+    "grace_period_secs",
+    "revision_extension_secs",
+    "scope",
+    "exclusions",
+    "milestones"
+  ],
+  "title": "AgreementDocument",
+  "type": "object"
+}
